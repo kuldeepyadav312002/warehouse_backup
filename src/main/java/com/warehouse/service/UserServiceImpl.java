@@ -6,15 +6,16 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.warehouse.models.Datawarehouse;
 import com.warehouse.models.User;
 import com.warehouse.repositories.UserRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
 
-    
+
     private UserRepository userrepo;
-    
+
     @Autowired
     public UserServiceImpl(UserRepository userrepo) {
         this.userrepo = userrepo;
@@ -22,12 +23,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User registerUser(User user) {
-        Optional<Optional<User>> existingUser = Optional.of(userrepo.findByPhone(user.getPhone()));
+        Optional<User> existingUser = userrepo.findByPhone(user.getPhone());
+
         if (existingUser.isPresent()) {
             throw new RuntimeException("User is already registered with this phone number");
         }
-        return this.userrepo.save(user);
+
+        List<Datawarehouse> datawarehouses = user.getDataWarehouses();
+        if(datawarehouses!=null) {
+        	for(Datawarehouse datawarehouse : datawarehouses) {
+        		datawarehouse.setUser(user);
+        	}
+        }
+
+        return userrepo.save(user);
     }
+
 
     @Override
     public List<User> getAllUser() {
@@ -54,7 +65,7 @@ public class UserServiceImpl implements UserService {
         existing.setAdditionalPhone(user.getAdditionalPhone());
         existing.setStarRating(user.getStarRating());
         existing.setComment(user.getComment());
-       
+
         existing.setStatus(user.getStatus());
 
         return this.userrepo.save(existing);
@@ -75,7 +86,7 @@ public class UserServiceImpl implements UserService {
                     // 🆕 Create and register new user
                     User newUser = new User();
                     newUser.setPhone(phone);
-                   
+
                     return userrepo.save(newUser);
                 });
     }

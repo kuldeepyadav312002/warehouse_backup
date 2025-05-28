@@ -9,8 +9,8 @@ import com.warehouse.models.User;
 
 @Repository
 public interface UserRepository  extends JpaRepository <User,Long>{
-	
-	
+
+
 
 
 	Optional<User> findByPhone(String phone);

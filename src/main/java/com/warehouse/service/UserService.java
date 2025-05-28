@@ -1,7 +1,6 @@
 package com.warehouse.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import com.warehouse.models.User;
 
@@ -14,7 +13,7 @@ public interface UserService {
 //	    Optional<User> loginWithPhone(String phone);
 	    User loginOrRegister(String phone);
 
-	
-	
-	
+
+
+
 }

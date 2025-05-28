@@ -1,11 +1,15 @@
 package com.warehouse.models;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.persistence.Column;
 
 @Entity
 @Table(name = "users")
@@ -15,9 +19,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
     private String phone;
-
     private String firstName;
     private String lastName;
     private String photo;
@@ -25,9 +27,10 @@ public class User {
     private String additionalPhone;
     private String starRating;
     private String comment;
-  
     private String status;
-    
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private List<Datawarehouse> dataWarehouses = new ArrayList<>();
 
     // Getters and Setters
 
@@ -103,13 +106,19 @@ public class User {
         this.comment = comment;
     }
 
-    
-
     public String getStatus() {
         return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public List<Datawarehouse> getDataWarehouses() {
+        return dataWarehouses;
+    }
+
+    public void setDataWarehouses(List<Datawarehouse> dataWarehouses) {
+        this.dataWarehouses = dataWarehouses;
     }
 }

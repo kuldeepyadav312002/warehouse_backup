@@ -1,12 +1,17 @@
 package com.warehouse.controllers;
 
+
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 
-import org.hibernate.usertype.UserType;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,25 +30,27 @@ import com.warehouse.payload.LoginResponseDTO;
 import com.warehouse.service.FileService;
 import com.warehouse.service.UserService;
 
-import io.jsonwebtoken.io.IOException;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-
+	@Value("${project.image}")
+	 private String path;
     private UserService userService;
 	private FileService fileService;
-	
+
+
 	  private final JwtUtil jwtUtil;
 
 	  @Autowired
-	    public UserController(UserService userService, JwtUtil jwtUtil) {
+	    public UserController(UserService userService, JwtUtil jwtUtil, FileService fileService ) {
 	        this.userService = userService;
 	        this.jwtUtil = jwtUtil;
 	        this.fileService=fileService;
 	    }
-    
+
 
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody User user) {
@@ -81,31 +88,40 @@ public class UserController {
         }
     }
 
-    
+
+
+
+
+
     //user image upload
     @PostMapping("/user/image/upload/{userID}")
-    public ResponseEntity<User> uploadUserImage(@RequestParam("image") MultipartFile image,@PathVariable Long userID){
-    	
+    public ResponseEntity<User> uploadUserImage(@RequestParam("image") MultipartFile image,@PathVariable Long userID) throws IOException, java.io.IOException{
+
     	User userDto=this.userService.getUsersById(userID);
-    	String path = null;
-		String FileName = null;
-		try {
-			FileName = this.fileService.uploadImage(path, image);
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (java.io.IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-    	
+
+
+		String FileName;
+
+			 FileName = this.fileService.uploadImage(path, image);
+
+
+
     	userDto.setPhoto(FileName);
     	User updateUser = this.userService.editUser(userID,userDto);
-    	
+
     	return new ResponseEntity<User>(updateUser,HttpStatus.OK);
     }
-    
-    
+
+
+    // serve the image
+    @GetMapping(value="/user/image/{imageName}",produces=MediaType.IMAGE_JPEG_VALUE)
+    public void downloadImage(@PathVariable("imageName") String imageName,HttpServletResponse response) throws java.io.IOException{
+    	InputStream resource= this.fileService.getresource(path, imageName);
+    	response.setContentType(MediaType.IMAGE_JPEG_VALUE);
+    	StreamUtils.copy(resource, response.getOutputStream());
+
+    }
+
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody LoginRequestDTO loginRequest) {
         Optional<User> userOpt = Optional.of(userService.loginOrRegister(loginRequest.getPhone()));

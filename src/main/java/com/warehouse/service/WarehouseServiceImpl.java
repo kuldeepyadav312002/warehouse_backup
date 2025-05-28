@@ -1,11 +1,14 @@
 package com.warehouse.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.warehouse.models.Datawarehouse;
+import com.warehouse.models.User;
+import com.warehouse.repositories.UserRepository;
 import com.warehouse.repositories.WarehouseRepository;
 
 
@@ -13,13 +16,21 @@ import com.warehouse.repositories.WarehouseRepository;
 
 @Service
 public class WarehouseServiceImpl implements WarehouseService{
-	
+
 	@Autowired
 	private WarehouseRepository warehouserepo;
 
+	@Autowired
+	private UserRepository userrepo;
+
 	@Override
-	public Datawarehouse saveDatawarehouse(Datawarehouse datawarehouse) {
-		// TODO Auto-generated method stub
+	public Datawarehouse saveDatawarehouse(Long userID,Datawarehouse datawarehouse) {
+
+		Optional<User> useroptional= userrepo.findById(userID);
+		if(useroptional.isPresent()) {
+			User user=useroptional.get();
+			datawarehouse.setUser(user);
+		}
 		return warehouserepo.save(datawarehouse);
 	}
 
@@ -54,5 +65,8 @@ public class WarehouseServiceImpl implements WarehouseService{
 		oldwarehouse.setMobile(d.getMobile());
 		return warehouserepo.save(oldwarehouse);
 	}
+
+
+
 
 }
