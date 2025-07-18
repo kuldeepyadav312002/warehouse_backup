@@ -8,6 +8,8 @@ class WarehouseApplicationTests {
 
 	@Test
 	void contextLoads() {
+		
+		
 	}
 
 }

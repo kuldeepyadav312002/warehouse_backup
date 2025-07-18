@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -29,6 +30,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 
 @RestController
+@RequestMapping("/api/v2/datawarehouses")
 public class WarehouseController {
 
 	@Value("${project.image}")
@@ -40,13 +42,13 @@ public class WarehouseController {
 	@Autowired
 	private FileService fileService;
 
-	@PostMapping("/saveDatawarehouse/{userID}")
+	@PostMapping("/user/{userID}")
 	public ResponseEntity<?>saveDatawarehouse(@PathVariable Long userID,@RequestBody Datawarehouse datawarehouse){
 		return new ResponseEntity<>(warehouseservice.saveDatawarehouse(userID,datawarehouse),HttpStatus.CREATED);
 	}
 
 
-	@GetMapping("/")
+	@GetMapping("")
 	public ResponseEntity<?> getAllDatawarehouse(){
 			return new ResponseEntity<>(warehouseservice.getAllDatawarehouse(),HttpStatus.OK);
 	}
@@ -63,7 +65,7 @@ public class WarehouseController {
 
 
     //user image upload
-    @PostMapping("/warehouse/image/upload/{warehouseID}")
+    @PostMapping("/{warehouseID}/image")
     public ResponseEntity<Datawarehouse> uploadUserImage(@RequestParam("image") MultipartFile image,@PathVariable Long warehouseID) throws IOException, java.io.IOException{
 
     	Datawarehouse userDto=this.warehouseservice.getDatawarehouseById(warehouseID);
@@ -83,7 +85,7 @@ public class WarehouseController {
 
 
     // serve the image
-    @GetMapping(value="/warehouse/image/{imageName}",produces=MediaType.IMAGE_JPEG_VALUE)
+    @GetMapping(value="/image/{imageName}",produces=MediaType.IMAGE_JPEG_VALUE)
     public void downloadImage(@PathVariable("imageName") String imageName,HttpServletResponse response) throws java.io.IOException{
     	InputStream resource= this.fileService.getresource(path, imageName);
     	response.setContentType(MediaType.IMAGE_JPEG_VALUE);
@@ -92,7 +94,7 @@ public class WarehouseController {
     }
 
 
-	@PostMapping("/editDatawarehouse/{id}")
+	@PostMapping("/{id}")
 	public ResponseEntity<?> editProduct(@RequestBody Datawarehouse warehouse,@PathVariable Long id){
 		return new ResponseEntity<>(warehouseservice.editDatawarehouse(warehouse,id),HttpStatus.OK);
 

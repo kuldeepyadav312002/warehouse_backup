@@ -33,7 +33,7 @@ import com.warehouse.service.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/v1/users")
 public class UserController {
 
 	@Value("${project.image}")
@@ -52,7 +52,7 @@ public class UserController {
 	    }
 
 
-    @PostMapping("/register")
+    @PostMapping("")
     public ResponseEntity<?> registerUser(@RequestBody User user) {
         try {
             User created = userService.registerUser(user);
@@ -68,12 +68,13 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("Successfully deleted user with ID: " + id);
+
     }
 
-    @GetMapping("/users")
+    @GetMapping("")
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUser());
     }
@@ -94,7 +95,7 @@ public class UserController {
 
 
     //user image upload
-    @PostMapping("/user/image/upload/{userID}")
+    @PostMapping("/{userID}/image")
     public ResponseEntity<User> uploadUserImage(@RequestParam("image") MultipartFile image,@PathVariable Long userID) throws IOException, java.io.IOException{
 
     	User userDto=this.userService.getUsersById(userID);
@@ -114,7 +115,7 @@ public class UserController {
 
 
     // serve the image
-    @GetMapping(value="/user/image/{imageName}",produces=MediaType.IMAGE_JPEG_VALUE)
+    @GetMapping(value="/image/{imageName}",produces=MediaType.IMAGE_JPEG_VALUE)
     public void downloadImage(@PathVariable("imageName") String imageName,HttpServletResponse response) throws java.io.IOException{
     	InputStream resource= this.fileService.getresource(path, imageName);
     	response.setContentType(MediaType.IMAGE_JPEG_VALUE);
@@ -122,26 +123,8 @@ public class UserController {
 
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody LoginRequestDTO loginRequest) {
-        Optional<User> userOpt = Optional.of(userService.loginOrRegister(loginRequest.getPhone()));
-
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            String token = jwtUtil.generateToken(user.getPhone());
-
-            //  Return user data along with token
-            LoginResponseDTO response = new LoginResponseDTO(token, user);
-            return ResponseEntity.ok(response);
-        } else {
-        	User user = userService.loginOrRegister(loginRequest.getPhone());
-
-            String token = jwtUtil.generateToken(user.getPhone());
-            LoginResponseDTO response = new LoginResponseDTO(token, user);
-
-            return ResponseEntity.ok(response);
-        }
-    }
+    
+    
 
 }
 
