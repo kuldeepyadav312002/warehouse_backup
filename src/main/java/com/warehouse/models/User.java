@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -18,7 +20,8 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    
+    @Column(unique=true)
     private String phone;
     private String firstName;
     private String lastName;
@@ -31,10 +34,26 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Datawarehouse> dataWarehouses = new ArrayList<>();
+    
+//    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+//    private List<ExpressInterest> interest = new ArrayList<>();
+    
+    
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private UserLocation location;
+
 
     // Getters and Setters
 
-    public Long getId() {
+    public UserLocation getLocation() {
+		return location;
+	}
+
+	public void setLocation(UserLocation location) {
+		this.location = location;
+	}
+
+	public Long getId() {
         return id;
     }
 
